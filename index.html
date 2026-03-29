@@ -972,8 +972,36 @@ document.getElementById('topicModal').addEventListener('click', function(e) {
   if (e.target === this) closeModal();
 });
 
+// ── Init default todos ──
+function initDefaultTodos() {
+  if (loadTodos().length === 0) {
+    const defaultTodos = [
+      {
+        week: '2026-03-30 주차',
+        items: [
+          { text: 'CNN 기술 심화 공부 — KMS 자료 기반으로 이론 정리', done: false },
+          { text: '커서 AI가 추천한 실무 서비스 5개 태스크 확인 및 검토', done: false },
+          { text: '문서·영수증·명함 OCR 인식 파이프라인 사전 조사', done: false },
+          { text: 'KMS/CNN_초보자_가이드.html 내용 복습', done: false },
+          { text: 'KMS/프로젝트_문서인식_태스크_워크플로우.md 검토', done: false }
+        ]
+      },
+      {
+        week: '2026-04-06 주차',
+        items: [
+          { text: 'CNN 자체 학습 내용 정리 후 스터디 사이트에 기록', done: false },
+          { text: '문서·영수증·명함 OCR 인식 파이프라인 실무 서비스 직접 구현', done: false },
+          { text: '구현 결과물 스터디 사이트에 서비스로 등록', done: false }
+        ]
+      }
+    ];
+    saveTodos(defaultTodos);
+  }
+}
+
 // ── Init ──
 initDefaultData();
+initDefaultTodos();
 renderCards();
 </script>
 
