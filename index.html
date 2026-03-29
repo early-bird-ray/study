@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Study Log</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #f5f6f8;
+  --card-bg: #ffffff;
+  --text-primary: #191f28;
+  --text-secondary: #6b7684;
+  --text-tertiary: #8b95a1;
+  --accent: #3182f6;
+  --accent-light: #e8f3ff;
+  --danger: #f04452;
+  --danger-light: #ffebee;
+  --success: #00c471;
+  --success-light: #e8faf0;
+  --border: #e5e8eb;
+  --shadow: 0 2px 8px rgba(0,0,0,0.04);
+  --shadow-hover: 0 4px 16px rgba(0,0,0,0.08);
+  --radius: 16px;
+  --radius-sm: 12px;
+}
+
+body {
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── Nav ── */
+.nav {
+  background: var(--card-bg);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.nav-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+}
+.nav-logo {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.nav-logo span { color: var(--accent); }
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+}
+.nav-tab {
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  background: none;
+}
+.nav-tab:hover { background: var(--bg); }
+.nav-tab.active { color: var(--accent); background: var(--accent-light); }
+
+/* ── Container ── */
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+/* ── Section Header ── */
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+.section-title {
+  font-size: 24px;
+  font-weight: 700;
+}
+.section-title small {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-tertiary);
+  margin-left: 8px;
+}
+
+/* ── Buttons ── */
+.btn {
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #1b6ce5; }
+.btn-danger { background: var(--danger-light); color: var(--danger); }
+.btn-danger:hover { background: var(--danger); color: #fff; }
+.btn-ghost { background: var(--bg); color: var(--text-secondary); }
+.btn-ghost:hover { background: var(--border); }
+.btn-sm { padding: 6px 12px; font-size: 13px; }
+
+/* ── Filter Chips ── */
+.filter-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.chip {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1.5px solid var(--border);
+  background: var(--card-bg);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.chip.active { border-color: var(--accent); background: var(--accent-light); color: var(--accent); }
+
+/* ── Cards Grid ── */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+.card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 24px;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: var(--shadow);
+  border: 1.5px solid transparent;
+  position: relative;
+}
+.card:hover {
+  box-shadow: var(--shadow-hover);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+.card-category {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.cat-ai-tech { background: var(--accent-light); color: var(--accent); }
+.cat-soft-skill { background: #fef3e2; color: #e67e22; }
+.cat-note { background: var(--success-light); color: var(--success); }
+.card-title {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+.card-desc {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card-date {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 16px;
+}
+.card-services {
+  margin-top: 12px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.service-badge {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  background: var(--bg);
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* ── Detail View ── */
+.detail-view { display: none; }
+.detail-view.active { display: block; }
+.detail-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  margin-bottom: 24px;
+  font-weight: 500;
+}
+.detail-back:hover { color: var(--accent); }
+.detail-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 40px;
+  box-shadow: var(--shadow);
+}
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+.detail-title {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.detail-meta {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.detail-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.detail-section {
+  margin-bottom: 32px;
+}
+.detail-section-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.detail-section-title::before {
+  content: '';
+  width: 4px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.detail-content {
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+}
+.key-points {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.key-points li {
+  padding: 12px 16px;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  line-height: 1.6;
+  position: relative;
+  padding-left: 32px;
+}
+.key-points li::before {
+  content: '✦';
+  position: absolute;
+  left: 12px;
+  color: var(--accent);
+  font-size: 12px;
+}
+.service-card {
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: 20px;
+  margin-bottom: 12px;
+}
+.service-card h4 {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--accent);
+}
+.service-card p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* ── Modal ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 200;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 32px;
+  width: 100%;
+  max-width: 640px;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+.modal-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 24px;
+}
+.form-group {
+  margin-bottom: 16px;
+}
+.form-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+.form-input, .form-textarea, .form-select {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  transition: border-color 0.2s;
+  background: var(--card-bg);
+  color: var(--text-primary);
+}
+.form-input:focus, .form-textarea:focus, .form-select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.form-textarea { resize: vertical; min-height: 100px; }
+.form-hint {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 4px;
+}
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+/* ── Todo Section ── */
+.todo-container {
+  display: none;
+}
+.todo-container.active { display: block; }
+.todo-week {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.todo-week-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.todo-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.todo-item:last-child { border-bottom: none; }
+.todo-item input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.todo-item.done span {
+  text-decoration: line-through;
+  color: var(--text-tertiary);
+}
+.todo-item .todo-delete {
+  margin-left: auto;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  font-size: 18px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.todo-item:hover .todo-delete { opacity: 1; }
+.todo-add {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.todo-add input {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+}
+.todo-add input:focus { outline: none; border-color: var(--accent); }
+
+/* ── Empty State ── */
+.empty-state {
+  text-align: center;
+  padding: 80px 24px;
+  color: var(--text-tertiary);
+}
+.empty-state-icon { font-size: 48px; margin-bottom: 16px; }
+.empty-state-text { font-size: 16px; font-weight: 500; }
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  .container { padding: 20px 16px; }
+  .detail-card { padding: 24px; }
+  .detail-title { font-size: 22px; }
+  .cards { grid-template-columns: 1fr; }
+  .nav-tabs { display: none; }
+  .modal { padding: 24px; margin: 16px; }
+}
+
+/* ── Workflow Steps ── */
+.workflow-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.workflow-step {
+  display: flex;
+  gap: 16px;
+  position: relative;
+}
+.workflow-step-number {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+.workflow-step-content {
+  padding-bottom: 24px;
+  flex: 1;
+}
+.workflow-step:not(:last-child) .workflow-step-content {
+  border-left: 0;
+}
+.workflow-step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 32px;
+  bottom: 0;
+  width: 2px;
+  background: var(--border);
+}
+.workflow-step-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.workflow-step-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-logo" onclick="showList()">AI <span>Study</span> Log</div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-view="topics" onclick="switchView('topics')">학습 기록</button>
+      <button class="nav-tab" data-view="todo" onclick="switchView('todo')">주간 투두</button>
+    </div>
+  </div>
+</nav>
+
+<!-- Topics List View -->
+<div class="container" id="topicsView">
+  <div class="section-header">
+    <div class="section-title">학습 기록 <small id="topicCount"></small></div>
+    <button class="btn btn-primary" onclick="openModal()">+ 새 주제</button>
+  </div>
+  <div class="filter-bar">
+    <button class="chip active" data-filter="all" onclick="setFilter('all')">전체</button>
+    <button class="chip" data-filter="ai-tech" onclick="setFilter('ai-tech')">AI 기술</button>
+    <button class="chip" data-filter="soft-skill" onclick="setFilter('soft-skill')">소프트 스킬</button>
+    <button class="chip" data-filter="note" onclick="setFilter('note')">노트</button>
+  </div>
+  <div class="cards" id="cardList"></div>
+  <div class="empty-state" id="emptyState" style="display:none">
+    <div class="empty-state-icon">📚</div>
+    <div class="empty-state-text">아직 등록된 학습 기록이 없습니다</div>
+  </div>
+</div>
+
+<!-- Detail View -->
+<div class="container detail-view" id="detailView">
+  <div class="detail-back" onclick="showList()">← 목록으로</div>
+  <div class="detail-card" id="detailContent"></div>
+</div>
+
+<!-- Todo View -->
+<div class="container todo-container" id="todoView">
+  <div class="section-header">
+    <div class="section-title">주간 투두리스트</div>
+    <button class="btn btn-primary" onclick="addTodoWeek()">+ 새 주차</button>
+  </div>
+  <div id="todoList"></div>
+  <div class="empty-state" id="todoEmpty" style="display:none">
+    <div class="empty-state-icon">✅</div>
+    <div class="empty-state-text">투두리스트가 없습니다</div>
+  </div>
+</div>
+
+<!-- Topic Modal -->
+<div class="modal-overlay" id="topicModal">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">새 주제 등록</div>
+    <form id="topicForm" onsubmit="saveTopic(event)">
+      <input type="hidden" id="editId">
+      <div class="form-group">
+        <label class="form-label">카테고리</label>
+        <select class="form-select" id="formCategory" required>
+          <option value="ai-tech">AI 기술</option>
+          <option value="soft-skill">소프트 스킬</option>
+          <option value="note">노트</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">주제명</label>
+        <input class="form-input" id="formTitle" required placeholder="예: CNN (Convolutional Neural Network)">
+      </div>
+      <div class="form-group">
+        <label class="form-label">한줄 설명</label>
+        <input class="form-input" id="formDesc" required placeholder="예: 이미지 인식에 활용되는 AI 핵심 기술">
+      </div>
+      <div class="form-group">
+        <label class="form-label">배운 내용</label>
+        <textarea class="form-textarea" id="formContent" rows="6" placeholder="학습한 내용을 자유롭게 작성하세요"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">핵심 포인트</label>
+        <textarea class="form-textarea" id="formKeyPoints" rows="3" placeholder="줄바꿈으로 구분하여 작성"></textarea>
+        <div class="form-hint">한 줄에 하나씩 입력하세요</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">적용 서비스 (선택사항)</label>
+        <div id="serviceFields"></div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="addServiceField()" style="margin-top:8px">+ 서비스 추가</button>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="closeModal()">취소</button>
+        <button type="submit" class="btn btn-primary">저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// ── Data ──
+const STORAGE_KEY = 'aiStudyLog';
+const TODO_KEY = 'aiStudyTodo';
+
+function loadTopics() {
+  return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+}
+function saveTopics(topics) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(topics));
+}
+function loadTodos() {
+  return JSON.parse(localStorage.getItem(TODO_KEY) || '[]');
+}
+function saveTodos(todos) {
+  localStorage.setItem(TODO_KEY, JSON.stringify(todos));
+}
+
+// ── Init default data if empty ──
+function initDefaultData() {
+  if (loadTopics().length === 0) {
+    const defaultTopics = [
+      {
+        id: 'cnn-ai-tools-20260329',
+        category: 'ai-tech',
+        title: 'CNN & AI 도구를 활용한 정보 수집',
+        description: '이미지 인식 AI 기술 CNN과 AI 도구(퍼플렉시티, 커서)를 활용한 체계적 학습 방법론',
+        date: '2026-03-29',
+        content: `CNN(Convolutional Neural Network)은 이미지를 인식하고 분석하는 데 활용되는 AI 핵심 기술이다. 아직 깊이 있게 공부하진 않았지만, 이번 학습의 핵심은 CNN 자체보다 AI 도구를 활용해 기술 정보를 체계적으로 수집하고 정리하는 방법론을 익힌 것이다.
+
+【학습 워크플로우】
+
+1단계: 퍼플렉시티(Perplexity)에서 정보 검색
+ - 검색어: "CNN 관련 기술 및 자료를 검색하고 구글 스콜라에서도 찾아줘"
+ - 퍼플렉시티를 사용한 이유: AI 검색 엔진이지만 생성형 AI와 달리 실제 인간이 만든 지식을 바탕으로 답변하기 때문에 거짓을 말하지 않는 특징이 있음
+ - 마크다운(.md) 형식으로 검색 결과 다운로드
+
+2단계: 커서(Cursor) AI에서 KMS 구축
+ - 다운받은 md 파일을 커서에 끌어다 넣음
+ - 프롬프트: "해당 자료를 KMS 폴더로 만들어 인덱싱하고 쉽게 내가 찾을 수 있도록 자료를 다운로드 후에 인덱싱해줘"
+ - KMS(Knowledge Management Service) = 지식(Knowledge) 관리(Management) 서비스(Service)
+ - KMS 폴더에 CNN 관련 마크다운 파일이 인덱싱되어 체계적으로 정리됨
+
+3단계: 초보자용 HTML 가이드 생성
+ - KMS 내용을 바탕으로 CNN 이론을 초보자도 이해할 수 있는 HTML 문서로 변환 요청
+ - 결과물: KMS/CNN_초보자_가이드.html
+
+4단계: 실무 서비스 모델 5개 추천 요청
+ - KMS에 정리된 이론을 바탕으로 실무에 적용 가능한 서비스 5개를 커서 AI에 요청
+
+5단계: 태스크 선정 및 다음 학습 계획
+ - 5개 서비스 중 "문서·영수증·명함 OCR 인식 파이프라인"을 선택
+ - 관련 태스크 정리 + 워크플로우 문서 작성: KMS/프로젝트_문서인식_태스크_워크플로우.md
+ - 다음 주에 실무 서비스를 직접 만들어볼 예정`,
+        keyPoints: [
+          '퍼플렉시티(Perplexity)는 AI 검색 엔진으로, 생성형 AI와 달리 실제 인간 지식 기반으로 답변하여 거짓 정보가 적다',
+          'KMS(Knowledge Management Service) = 지식을 체계적으로 관리하는 서비스. 커서 AI로 자료를 폴더별 인덱싱 가능',
+          'AI 학습 워크플로우: 퍼플렉시티 검색 → MD 다운로드 → 커서에서 KMS 인덱싱 → 이론 정리 → 실무 서비스 도출',
+          '컴퓨터가 읽기 쉬운 파일 형식: 마크다운(.md) — AI 도구와의 호환성이 좋다',
+          '다음 학습 목표: 문서·영수증·명함 OCR 인식 파이프라인 실무 구현'
+        ],
+        services: []
+      }
+    ];
+    saveTopics(defaultTopics);
+  }
+}
+
+// ── Category Labels ──
+const CAT_LABELS = {
+  'ai-tech': 'AI 기술',
+  'soft-skill': '소프트 스킬',
+  'note': '노트'
+};
+
+// ── View State ──
+let currentView = 'topics';
+let currentFilter = 'all';
+
+function switchView(view) {
+  currentView = view;
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.view === view));
+  document.getElementById('topicsView').style.display = view === 'topics' ? 'block' : 'none';
+  document.getElementById('detailView').classList.remove('active');
+  document.getElementById('todoView').classList.toggle('active', view === 'todo');
+  if (view === 'topics') renderCards();
+  if (view === 'todo') renderTodos();
+}
+
+// ── Cards ──
+function renderCards() {
+  const topics = loadTopics();
+  const filtered = currentFilter === 'all' ? topics : topics.filter(t => t.category === currentFilter);
+  const container = document.getElementById('cardList');
+  const empty = document.getElementById('emptyState');
+  document.getElementById('topicCount').textContent = `${filtered.length}개`;
+
+  if (filtered.length === 0) {
+    container.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  container.innerHTML = filtered.map(t => `
+    <div class="card" onclick="showDetail('${t.id}')">
+      <div class="card-category cat-${t.category}">${CAT_LABELS[t.category]}</div>
+      <div class="card-title">${esc(t.title)}</div>
+      <div class="card-desc">${esc(t.description)}</div>
+      ${t.services && t.services.length > 0 ? `
+        <div class="card-services">
+          ${t.services.map(s => `<span class="service-badge">${esc(s.name)}</span>`).join('')}
+        </div>` : ''}
+      <div class="card-date">${t.date}</div>
+    </div>
+  `).join('');
+}
+
+function setFilter(f) {
+  currentFilter = f;
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.filter === f));
+  renderCards();
+}
+
+// ── Detail ──
+function showDetail(id) {
+  const topic = loadTopics().find(t => t.id === id);
+  if (!topic) return;
+
+  document.getElementById('topicsView').style.display = 'none';
+  document.getElementById('detailView').classList.add('active');
+
+  const servicesHtml = topic.services && topic.services.length > 0
+    ? `<div class="detail-section">
+        <div class="detail-section-title">적용 서비스</div>
+        ${topic.services.map(s => `
+          <div class="service-card">
+            <h4>${esc(s.name)}</h4>
+            <p>${esc(s.description)}</p>
+          </div>
+        `).join('')}
+      </div>` : '';
+
+  document.getElementById('detailContent').innerHTML = `
+    <div class="detail-header">
+      <div>
+        <div class="detail-meta">
+          <span class="card-category cat-${topic.category}">${CAT_LABELS[topic.category]}</span>
+          <span style="font-size:13px;color:var(--text-tertiary)">${topic.date}</span>
+        </div>
+        <div class="detail-title" style="margin-top:12px">${esc(topic.title)}</div>
+        <div style="color:var(--text-secondary);font-size:15px">${esc(topic.description)}</div>
+      </div>
+      <div class="detail-actions">
+        <button class="btn btn-ghost btn-sm" onclick="openModal('${topic.id}')">수정</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteTopic('${topic.id}')">삭제</button>
+      </div>
+    </div>
+    ${topic.content ? `
+    <div class="detail-section">
+      <div class="detail-section-title">배운 내용</div>
+      <div class="detail-content">${esc(topic.content)}</div>
+    </div>` : ''}
+    ${topic.keyPoints && topic.keyPoints.length > 0 ? `
+    <div class="detail-section">
+      <div class="detail-section-title">핵심 포인트</div>
+      <ul class="key-points">
+        ${topic.keyPoints.map(p => `<li>${esc(p)}</li>`).join('')}
+      </ul>
+    </div>` : ''}
+    ${servicesHtml}
+  `;
+}
+
+function showList() {
+  document.getElementById('detailView').classList.remove('active');
+  document.getElementById('topicsView').style.display = 'block';
+  renderCards();
+}
+
+// ── CRUD ──
+function openModal(editId) {
+  const modal = document.getElementById('topicModal');
+  const form = document.getElementById('topicForm');
+  document.getElementById('serviceFields').innerHTML = '';
+
+  if (editId) {
+    const topic = loadTopics().find(t => t.id === editId);
+    if (!topic) return;
+    document.getElementById('modalTitle').textContent = '주제 수정';
+    document.getElementById('editId').value = editId;
+    document.getElementById('formCategory').value = topic.category;
+    document.getElementById('formTitle').value = topic.title;
+    document.getElementById('formDesc').value = topic.description;
+    document.getElementById('formContent').value = topic.content || '';
+    document.getElementById('formKeyPoints').value = (topic.keyPoints || []).join('\n');
+    (topic.services || []).forEach(s => addServiceField(s.name, s.description));
+  } else {
+    document.getElementById('modalTitle').textContent = '새 주제 등록';
+    form.reset();
+    document.getElementById('editId').value = '';
+  }
+  modal.classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('topicModal').classList.remove('active');
+}
+
+function addServiceField(name, desc) {
+  const div = document.createElement('div');
+  div.style.cssText = 'display:flex;gap:8px;margin-bottom:8px;align-items:center';
+  div.innerHTML = `
+    <input class="form-input svc-name" placeholder="서비스명" value="${esc(name || '')}" style="flex:1">
+    <input class="form-input svc-desc" placeholder="서비스 소개" value="${esc(desc || '')}" style="flex:2">
+    <span style="cursor:pointer;color:var(--text-tertiary);font-size:18px" onclick="this.parentElement.remove()">×</span>
+  `;
+  document.getElementById('serviceFields').appendChild(div);
+}
+
+function saveTopic(e) {
+  e.preventDefault();
+  const topics = loadTopics();
+  const editId = document.getElementById('editId').value;
+
+  const svcNames = document.querySelectorAll('.svc-name');
+  const svcDescs = document.querySelectorAll('.svc-desc');
+  const services = [];
+  svcNames.forEach((el, i) => {
+    if (el.value.trim()) services.push({ name: el.value.trim(), description: svcDescs[i].value.trim() });
+  });
+
+  const keyPointsRaw = document.getElementById('formKeyPoints').value.trim();
+  const keyPoints = keyPointsRaw ? keyPointsRaw.split('\n').filter(l => l.trim()) : [];
+
+  const data = {
+    category: document.getElementById('formCategory').value,
+    title: document.getElementById('formTitle').value.trim(),
+    description: document.getElementById('formDesc').value.trim(),
+    content: document.getElementById('formContent').value.trim(),
+    keyPoints,
+    services
+  };
+
+  if (editId) {
+    const idx = topics.findIndex(t => t.id === editId);
+    if (idx >= 0) topics[idx] = { ...topics[idx], ...data };
+  } else {
+    data.id = data.title.toLowerCase().replace(/[^a-z0-9가-힣]/g, '-').substring(0, 30) + '-' + Date.now();
+    data.date = new Date().toISOString().split('T')[0];
+    topics.unshift(data);
+  }
+
+  saveTopics(topics);
+  closeModal();
+  showList();
+}
+
+function deleteTopic(id) {
+  if (!confirm('이 주제를 삭제하시겠습니까?')) return;
+  const topics = loadTopics().filter(t => t.id !== id);
+  saveTopics(topics);
+  showList();
+}
+
+// ── Todos ──
+function renderTodos() {
+  const todos = loadTodos();
+  const container = document.getElementById('todoList');
+  const empty = document.getElementById('todoEmpty');
+
+  if (todos.length === 0) {
+    container.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  container.innerHTML = todos.map((week, wi) => `
+    <div class="todo-week">
+      <div class="todo-week-title">
+        <span>${esc(week.week)}</span>
+        <button class="btn btn-danger btn-sm" onclick="deleteTodoWeek(${wi})">삭제</button>
+      </div>
+      ${week.items.map((item, ii) => `
+        <div class="todo-item ${item.done ? 'done' : ''}">
+          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleTodo(${wi},${ii})">
+          <span>${esc(item.text)}</span>
+          <span class="todo-delete" onclick="deleteTodoItem(${wi},${ii})">×</span>
+        </div>
+      `).join('')}
+      <div class="todo-add">
+        <input type="text" placeholder="할 일 추가..." onkeydown="if(event.key==='Enter')addTodoItem(${wi},this)">
+        <button class="btn btn-primary btn-sm" onclick="addTodoItem(${wi},this.previousElementSibling)">추가</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addTodoWeek() {
+  const todos = loadTodos();
+  const now = new Date();
+  const monday = new Date(now);
+  monday.setDate(now.getDate() - now.getDay() + 1);
+  const label = `${monday.toISOString().split('T')[0]} 주차`;
+  todos.unshift({ week: label, items: [] });
+  saveTodos(todos);
+  renderTodos();
+}
+
+function addTodoItem(wi, input) {
+  if (!input.value.trim()) return;
+  const todos = loadTodos();
+  todos[wi].items.push({ text: input.value.trim(), done: false });
+  saveTodos(todos);
+  input.value = '';
+  renderTodos();
+}
+
+function toggleTodo(wi, ii) {
+  const todos = loadTodos();
+  todos[wi].items[ii].done = !todos[wi].items[ii].done;
+  saveTodos(todos);
+  renderTodos();
+}
+
+function deleteTodoItem(wi, ii) {
+  const todos = loadTodos();
+  todos[wi].items.splice(ii, 1);
+  saveTodos(todos);
+  renderTodos();
+}
+
+function deleteTodoWeek(wi) {
+  if (!confirm('이 주차를 삭제하시겠습니까?')) return;
+  const todos = loadTodos();
+  todos.splice(wi, 1);
+  saveTodos(todos);
+  renderTodos();
+}
+
+// ── Utils ──
+function esc(str) {
+  if (!str) return '';
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ── Click outside modal to close ──
+document.getElementById('topicModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ── Init ──
+initDefaultData();
+renderCards();
+</script>
+
+</body>
+</html>
