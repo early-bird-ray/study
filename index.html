@@ -768,7 +768,7 @@ body {
     <div class="nav-logo" onclick="showList()">AI <span>Study</span> Log</div>
     <div class="nav-tabs">
       <button class="nav-tab active" data-view="topics" onclick="switchView('topics')">학습 기록</button>
-      <button class="nav-tab" data-view="todo" onclick="switchView('todo')">주간 투두</button>
+      <button class="nav-tab" data-view="todo" onclick="switchView('todo')">TODO</button>
     </div>
   </div>
 </nav>
@@ -801,8 +801,8 @@ body {
 <!-- Todo View -->
 <div class="container todo-container" id="todoView">
   <div class="section-header">
-    <div class="section-title">주간 투두리스트</div>
-    <button class="btn btn-primary" onclick="addTodoWeek()">+ 새 주차</button>
+    <div class="section-title">TODO 리스트</div>
+    <button class="btn btn-primary" onclick="addTodoWeek()">+ 새 목록</button>
   </div>
   <div id="todoList"></div>
   <div class="empty-state" id="todoEmpty" style="display:none">
@@ -1194,7 +1194,7 @@ function addTodoWeek() {
   const now = new Date();
   const monday = new Date(now);
   monday.setDate(now.getDate() - now.getDay() + 1);
-  const label = `${monday.toISOString().split('T')[0]} 주차`;
+  const label = `${monday.toISOString().split('T')[0]}`;
   todos.unshift({ week: label, items: [] });
   saveTodos(todos);
   renderTodos();
@@ -1224,7 +1224,7 @@ function deleteTodoItem(wi, ii) {
 }
 
 async function deleteTodoWeek(wi) {
-  const ok = await showPopup({ type: 'confirm', icon: 'danger', title: '주차 삭제', message: '이 주차를 삭제하시겠습니까?', confirmText: '삭제', cancelText: '취소' });
+  const ok = await showPopup({ type: 'confirm', icon: 'danger', title: '삭제', message: '이 항목을 삭제하시겠습니까?', confirmText: '삭제', cancelText: '취소' });
   if (!ok) return;
   const todos = loadTodos();
   todos.splice(wi, 1);
@@ -1406,7 +1406,7 @@ function initDefaultTodos() {
   if (loadTodos().length === 0) {
     const defaultTodos = [
       {
-        week: '2026-03-30 주차',
+        week: '2026-03-30',
         items: [
           { text: 'CNN 기술 심화 공부 — KMS 자료 기반으로 이론 정리', done: false },
           { text: '커서 AI가 추천한 실무 서비스 5개 태스크 확인 및 검토', done: false },
@@ -1416,7 +1416,7 @@ function initDefaultTodos() {
         ]
       },
       {
-        week: '2026-04-06 주차',
+        week: '2026-04-06',
         items: [
           { text: 'CNN 자체 학습 내용 정리 후 스터디 사이트에 기록', done: false },
           { text: '문서·영수증·명함 OCR 인식 파이프라인 실무 서비스 직접 구현', done: false },
