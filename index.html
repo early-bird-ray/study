@@ -459,6 +459,156 @@ body {
 .empty-state-icon { font-size: 48px; margin-bottom: 16px; }
 .empty-state-text { font-size: 16px; font-weight: 500; }
 
+/* ── Comments ── */
+.comments-section {
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+}
+.comments-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.comments-title::before {
+  content: '';
+  width: 4px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.comment-form {
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: 20px;
+  margin-bottom: 24px;
+}
+.comment-form-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.comment-form-row input {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  background: var(--card-bg);
+}
+.comment-form-row input:focus { outline: none; border-color: var(--accent); }
+.comment-form textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+  min-height: 80px;
+  background: var(--card-bg);
+}
+.comment-form textarea:focus { outline: none; border-color: var(--accent); }
+.comment-form-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+.comment-form-hint {
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+.comment-item {
+  background: var(--card-bg);
+  border-radius: var(--radius-sm);
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  border: 1px solid var(--border);
+}
+.comment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.comment-author {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.comment-date {
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+.comment-body {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+}
+.comment-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.comment-action-btn {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-family: inherit;
+  padding: 2px 0;
+}
+.comment-action-btn:hover { color: var(--accent); }
+.comment-action-btn.delete:hover { color: var(--danger); }
+.comment-edit-form {
+  margin-top: 10px;
+}
+.comment-edit-form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+  min-height: 60px;
+}
+.comment-edit-form textarea:focus { outline: none; border-color: var(--accent); }
+.comment-edit-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  align-items: center;
+}
+.comment-edit-actions input {
+  padding: 6px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: inherit;
+  width: 120px;
+}
+.comment-edit-actions input:focus { outline: none; border-color: var(--accent); }
+.comment-empty {
+  text-align: center;
+  padding: 32px;
+  color: var(--text-tertiary);
+  font-size: 14px;
+}
+.comment-loading {
+  text-align: center;
+  padding: 20px;
+  color: var(--text-tertiary);
+  font-size: 14px;
+}
+
 /* ── Responsive ── */
 @media (max-width: 640px) {
   .container { padding: 20px 16px; }
@@ -467,6 +617,7 @@ body {
   .cards { grid-template-columns: 1fr; }
   .nav-tabs { display: none; }
   .modal { padding: 24px; margin: 16px; }
+  .comment-form-row { flex-direction: column; }
 }
 
 /* ── Workflow Steps ── */
@@ -618,7 +769,13 @@ body {
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+// ── Supabase Config ──
+const SUPABASE_URL = 'https://qffvurxsjwdufjuuheog.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFmZnZ1cnhzandkdWZqdXVoZW9nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ4NTM5NTksImV4cCI6MjA5MDQyOTk1OX0.MLcYMdme6SczZdzaY2KYqOUWo8JvTmc8njfFqxLalO8';
+const sb = window.supabase ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
 // ── Data ──
 const STORAGE_KEY = 'aiStudyLog';
 const TODO_KEY = 'aiStudyTodo';
@@ -789,7 +946,24 @@ function showDetail(id) {
       </ul>
     </div>` : ''}
     ${servicesHtml}
+    <div class="comments-section">
+      <div class="comments-title">댓글</div>
+      <div class="comment-form">
+        <div class="comment-form-row">
+          <input type="text" id="commentNickname" placeholder="닉네임">
+          <input type="password" id="commentPassword" placeholder="비밀번호 (수정/삭제용)">
+        </div>
+        <textarea id="commentContent" placeholder="댓글을 입력하세요..."></textarea>
+        <div class="comment-form-footer">
+          <span class="comment-form-hint">비밀번호는 수정/삭제 시 필요합니다</span>
+          <button class="btn btn-primary btn-sm" onclick="submitComment('${topic.id}')">댓글 작성</button>
+        </div>
+      </div>
+      <div id="commentList" class="comment-loading">댓글을 불러오는 중...</div>
+    </div>
   `;
+  loadComments(id);
+
 }
 
 function showList() {
@@ -965,6 +1139,103 @@ function esc(str) {
   const div = document.createElement('div');
   div.textContent = str;
   return div.innerHTML;
+}
+
+// ── Comments ──
+async function loadComments(topicId) {
+  const container = document.getElementById('commentList');
+  if (!sb) {
+    container.innerHTML = '<div class="comment-empty">Supabase 연결이 필요합니다</div>';
+    return;
+  }
+  const { data, error } = await sb.from('comments').select('*').eq('topic_id', topicId).order('created_at', { ascending: true });
+  if (error) {
+    container.innerHTML = '<div class="comment-empty">댓글을 불러올 수 없습니다</div>';
+    return;
+  }
+  if (!data || data.length === 0) {
+    container.innerHTML = '<div class="comment-empty">아직 댓글이 없습니다. 첫 댓글을 남겨보세요!</div>';
+    return;
+  }
+  container.innerHTML = data.map(c => `
+    <div class="comment-item" id="comment-${c.id}">
+      <div class="comment-header">
+        <span class="comment-author">${esc(c.nickname)}</span>
+        <span class="comment-date">${new Date(c.created_at).toLocaleDateString('ko-KR')}${c.updated_at !== c.created_at ? ' (수정됨)' : ''}</span>
+      </div>
+      <div class="comment-body" id="comment-body-${c.id}">${esc(c.content)}</div>
+      <div class="comment-actions">
+        <button class="comment-action-btn" onclick="startEditComment(${c.id}, '${esc(c.content).replace(/'/g, "\\'")}')">수정</button>
+        <button class="comment-action-btn delete" onclick="deleteComment(${c.id}, '${topicId}')">삭제</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function submitComment(topicId) {
+  if (!sb) { alert('Supabase 연결이 필요합니다'); return; }
+  const nickname = document.getElementById('commentNickname').value.trim();
+  const password = document.getElementById('commentPassword').value;
+  const content = document.getElementById('commentContent').value.trim();
+  if (!nickname) { alert('닉네임을 입력해주세요'); return; }
+  if (!password) { alert('비밀번호를 입력해주세요'); return; }
+  if (!content) { alert('댓글 내용을 입력해주세요'); return; }
+
+  const { error } = await sb.from('comments').insert({
+    topic_id: topicId,
+    nickname,
+    password,
+    content
+  });
+  if (error) { alert('댓글 저장에 실패했습니다'); return; }
+  document.getElementById('commentContent').value = '';
+  loadComments(topicId);
+}
+
+function startEditComment(commentId, currentContent) {
+  const bodyEl = document.getElementById(`comment-body-${commentId}`);
+  const item = document.getElementById(`comment-${commentId}`);
+  const existing = item.querySelector('.comment-edit-form');
+  if (existing) { existing.remove(); return; }
+
+  const form = document.createElement('div');
+  form.className = 'comment-edit-form';
+  form.innerHTML = `
+    <textarea>${currentContent.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"')}</textarea>
+    <div class="comment-edit-actions">
+      <input type="password" placeholder="비밀번호 입력">
+      <button class="btn btn-primary btn-sm" onclick="saveEditComment(${commentId}, this)">저장</button>
+      <button class="btn btn-ghost btn-sm" onclick="this.closest('.comment-edit-form').remove()">취소</button>
+    </div>
+  `;
+  bodyEl.after(form);
+}
+
+async function saveEditComment(commentId, btn) {
+  const form = btn.closest('.comment-edit-form');
+  const newContent = form.querySelector('textarea').value.trim();
+  const password = form.querySelector('input[type=password]').value;
+  if (!newContent) { alert('내용을 입력해주세요'); return; }
+  if (!password) { alert('비밀번호를 입력해주세요'); return; }
+
+  const { data: existing } = await sb.from('comments').select('password, topic_id').eq('id', commentId).single();
+  if (!existing || existing.password !== password) { alert('비밀번호가 일치하지 않습니다'); return; }
+
+  const { error } = await sb.from('comments').update({ content: newContent, updated_at: new Date().toISOString() }).eq('id', commentId);
+  if (error) { alert('수정에 실패했습니다'); return; }
+  loadComments(existing.topic_id);
+}
+
+async function deleteComment(commentId, topicId) {
+  const password = prompt('댓글 작성 시 입력한 비밀번호를 입력하세요:');
+  if (!password) return;
+
+  const { data: existing } = await sb.from('comments').select('password').eq('id', commentId).single();
+  if (!existing || existing.password !== password) { alert('비밀번호가 일치하지 않습니다'); return; }
+
+  const { error } = await sb.from('comments').delete().eq('id', commentId);
+  if (error) { alert('삭제에 실패했습니다'); return; }
+  loadComments(topicId);
 }
 
 // ── Click outside modal to close ──
