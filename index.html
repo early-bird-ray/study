@@ -626,6 +626,75 @@ body {
   font-size: 14px;
 }
 
+/* ── Custom Popup ── */
+.popup-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 500;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  animation: popupFadeIn 0.2s;
+}
+.popup-overlay.active { display: flex; }
+@keyframes popupFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popupSlideIn { from { opacity: 0; transform: translateY(12px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.popup-box {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 32px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.15);
+  animation: popupSlideIn 0.25s ease-out;
+  text-align: center;
+}
+.popup-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+  font-size: 24px;
+}
+.popup-icon.alert { background: #fff3e0; color: #f59e0b; }
+.popup-icon.danger { background: var(--danger-light); color: var(--danger); }
+.popup-icon.info { background: var(--accent-light); color: var(--accent); }
+.popup-icon.success { background: var(--success-light); color: var(--success); }
+.popup-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+.popup-message {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+.popup-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  margin-bottom: 20px;
+  text-align: center;
+}
+.popup-input:focus { outline: none; border-color: var(--accent); }
+.popup-buttons {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+.popup-buttons .btn { flex: 1; justify-content: center; }
+
 /* ── Responsive ── */
 @media (max-width: 640px) {
   .container { padding: 20px 16px; }
@@ -783,6 +852,17 @@ body {
         <button type="submit" class="btn btn-primary">저장</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- Custom Popup -->
+<div class="popup-overlay" id="customPopup">
+  <div class="popup-box">
+    <div class="popup-icon" id="popupIcon"></div>
+    <div class="popup-title" id="popupTitle"></div>
+    <div class="popup-message" id="popupMessage"></div>
+    <input class="popup-input" id="popupInput" style="display:none" autocomplete="off">
+    <div class="popup-buttons" id="popupButtons"></div>
   </div>
 </div>
 
@@ -1067,8 +1147,9 @@ function saveTopic(e) {
   showList();
 }
 
-function deleteTopic(id) {
-  if (!confirm('이 주제를 삭제하시겠습니까?')) return;
+async function deleteTopic(id) {
+  const ok = await showPopup({ type: 'confirm', icon: 'danger', title: '주제 삭제', message: '이 주제를 삭제하시겠습니까?', confirmText: '삭제', cancelText: '취소' });
+  if (!ok) return;
   const topics = loadTopics().filter(t => t.id !== id);
   saveTopics(topics);
   showList();
@@ -1142,12 +1223,67 @@ function deleteTodoItem(wi, ii) {
   renderTodos();
 }
 
-function deleteTodoWeek(wi) {
-  if (!confirm('이 주차를 삭제하시겠습니까?')) return;
+async function deleteTodoWeek(wi) {
+  const ok = await showPopup({ type: 'confirm', icon: 'danger', title: '주차 삭제', message: '이 주차를 삭제하시겠습니까?', confirmText: '삭제', cancelText: '취소' });
+  if (!ok) return;
   const todos = loadTodos();
   todos.splice(wi, 1);
   saveTodos(todos);
   renderTodos();
+}
+
+// ── Custom Popup ──
+function showPopup({ type = 'alert', icon = 'alert', title, message, inputType, inputPlaceholder, confirmText = '확인', cancelText = '취소' }) {
+  return new Promise((resolve) => {
+    const overlay = document.getElementById('customPopup');
+    const iconEl = document.getElementById('popupIcon');
+    const titleEl = document.getElementById('popupTitle');
+    const msgEl = document.getElementById('popupMessage');
+    const inputEl = document.getElementById('popupInput');
+    const btnEl = document.getElementById('popupButtons');
+
+    const icons = {
+      alert: { cls: 'alert', svg: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>' },
+      danger: { cls: 'danger', svg: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>' },
+      info: { cls: 'info', svg: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>' },
+      success: { cls: 'success', svg: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>' }
+    };
+
+    const ic = icons[icon] || icons.alert;
+    iconEl.className = 'popup-icon ' + ic.cls;
+    iconEl.innerHTML = ic.svg;
+    titleEl.textContent = title || '';
+    msgEl.textContent = message || '';
+    msgEl.style.display = message ? 'block' : 'none';
+
+    if (type === 'prompt') {
+      inputEl.style.display = 'block';
+      inputEl.type = inputType || 'text';
+      inputEl.placeholder = inputPlaceholder || '';
+      inputEl.value = '';
+    } else {
+      inputEl.style.display = 'none';
+    }
+
+    const close = (val) => { overlay.classList.remove('active'); resolve(val); };
+
+    if (type === 'alert') {
+      btnEl.innerHTML = `<button class="btn btn-primary">${confirmText}</button>`;
+      btnEl.children[0].onclick = () => close(true);
+    } else if (type === 'confirm') {
+      btnEl.innerHTML = `<button class="btn btn-ghost">${cancelText}</button><button class="btn btn-primary">${confirmText}</button>`;
+      btnEl.children[0].onclick = () => close(false);
+      btnEl.children[1].onclick = () => close(true);
+    } else if (type === 'prompt') {
+      btnEl.innerHTML = `<button class="btn btn-ghost">${cancelText}</button><button class="btn btn-primary">${confirmText}</button>`;
+      btnEl.children[0].onclick = () => close(null);
+      btnEl.children[1].onclick = () => close(inputEl.value);
+      inputEl.onkeydown = (e) => { if (e.key === 'Enter') close(inputEl.value); };
+    }
+
+    overlay.classList.add('active');
+    if (type === 'prompt') inputEl.focus();
+  });
 }
 
 // ── Utils ──
@@ -1195,13 +1331,13 @@ async function loadComments(topicId) {
 }
 
 async function submitComment(topicId) {
-  if (!sb) { alert('Supabase 연결이 필요합니다'); return; }
+  if (!sb) { await showPopup({ icon: 'alert', title: '연결 오류', message: 'Supabase 연결이 필요합니다' }); return; }
   const nickname = document.getElementById('commentNickname').value.trim();
   const password = document.getElementById('commentPassword').value;
   const content = document.getElementById('commentContent').value.trim();
-  if (!nickname) { alert('닉네임을 입력해주세요'); return; }
-  if (!password) { alert('비밀번호를 입력해주세요'); return; }
-  if (!content) { alert('댓글 내용을 입력해주세요'); return; }
+  if (!nickname) { await showPopup({ icon: 'info', title: '입력 필요', message: '닉네임을 입력해주세요' }); return; }
+  if (!password) { await showPopup({ icon: 'info', title: '입력 필요', message: '비밀번호를 입력해주세요' }); return; }
+  if (!content) { await showPopup({ icon: 'info', title: '입력 필요', message: '댓글 내용을 입력해주세요' }); return; }
 
   const { error } = await sb.from('comments').insert({
     topic_id: topicId,
@@ -1209,7 +1345,7 @@ async function submitComment(topicId) {
     password,
     content
   });
-  if (error) { alert('댓글 저장에 실패했습니다'); return; }
+  if (error) { await showPopup({ icon: 'danger', title: '저장 실패', message: '댓글 저장에 실패했습니다' }); return; }
   document.getElementById('commentContent').value = '';
   loadComments(topicId);
 }
@@ -1237,26 +1373,26 @@ async function saveEditComment(commentId, btn) {
   const form = btn.closest('.comment-edit-form');
   const newContent = form.querySelector('textarea').value.trim();
   const password = form.querySelector('input[type=password]').value;
-  if (!newContent) { alert('내용을 입력해주세요'); return; }
-  if (!password) { alert('비밀번호를 입력해주세요'); return; }
+  if (!newContent) { await showPopup({ icon: 'info', title: '입력 필요', message: '내용을 입력해주세요' }); return; }
+  if (!password) { await showPopup({ icon: 'info', title: '입력 필요', message: '비밀번호를 입력해주세요' }); return; }
 
   const { data: existing } = await sb.from('comments').select('password, topic_id').eq('id', commentId).single();
-  if (!existing || existing.password !== password) { alert('비밀번호가 일치하지 않습니다'); return; }
+  if (!existing || existing.password !== password) { await showPopup({ icon: 'danger', title: '인증 실패', message: '비밀번호가 일치하지 않습니다' }); return; }
 
   const { error } = await sb.from('comments').update({ content: newContent, updated_at: new Date().toISOString() }).eq('id', commentId);
-  if (error) { alert('수정에 실패했습니다'); return; }
+  if (error) { await showPopup({ icon: 'danger', title: '수정 실패', message: '수정에 실패했습니다' }); return; }
   loadComments(existing.topic_id);
 }
 
 async function deleteComment(commentId, topicId) {
-  const password = prompt('댓글 작성 시 입력한 비밀번호를 입력하세요:');
+  const password = await showPopup({ type: 'prompt', icon: 'info', title: '비밀번호 확인', message: '댓글 작성 시 입력한 비밀번호를 입력하세요', inputType: 'password', inputPlaceholder: '비밀번호', confirmText: '삭제', cancelText: '취소' });
   if (!password) return;
 
   const { data: existing } = await sb.from('comments').select('password').eq('id', commentId).single();
-  if (!existing || existing.password !== password) { alert('비밀번호가 일치하지 않습니다'); return; }
+  if (!existing || existing.password !== password) { await showPopup({ icon: 'danger', title: '인증 실패', message: '비밀번호가 일치하지 않습니다' }); return; }
 
   const { error } = await sb.from('comments').delete().eq('id', commentId);
-  if (error) { alert('삭제에 실패했습니다'); return; }
+  if (error) { await showPopup({ icon: 'danger', title: '삭제 실패', message: '삭제에 실패했습니다' }); return; }
   loadComments(topicId);
 }
 
